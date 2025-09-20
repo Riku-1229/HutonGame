@@ -38,7 +38,7 @@ public class PreparePhaseController : MonoBehaviour
     [Tooltip("ジェットのサイズが拡大する速度です。")]
     public float jetSizeFactor = 0.5f;
     [Tooltip("音声入力の閾値。この値を超えるとジェットが拡大し、パーティクルが再生されます。")]
-    public float volumeThreshold = 0.7f;
+    public float volumeThreshold = 0f;
     [Tooltip("声の大きさに応じて再生されるパーティクルシステムです。")]
     public ParticleSystem jetParticleSystem;
 
@@ -51,6 +51,15 @@ public class PreparePhaseController : MonoBehaviour
     // 新しいスワイプ回数設定
     [Tooltip("強力な横スワイプを何回でトリガーするか")]
     public int strongSwipeThresholdCount = 3;
+
+    // ⭐︎ 新しく追加した変数
+    [Header("オーディオとバイブレーション")]
+    public AudioSource soundEffectSource; // 効果音再生用のAudioSource
+    public AudioClip tapSound;
+    public AudioClip shakeSound;
+    public AudioClip swipeSound;
+    public AudioClip futonFlownSound;
+    public AudioClip becomeLighterSound;
 
     // 非公開変数
     private Vector2 lastSwipePosition;
@@ -112,6 +121,7 @@ public class PreparePhaseController : MonoBehaviour
         {
             audioSource.clip = Microphone.Start(Microphone.devices[0], true, 999, 44100);
             audioSource.loop = true;
+            
             while (!(Microphone.GetPosition(null) > 0)) { }
             audioSource.Play();
         }
@@ -127,10 +137,18 @@ public class PreparePhaseController : MonoBehaviour
     }
 
     void HandleInput()
+{
+    // --- タップと縦スワイプの処理 ---
+    if (Input.touchCount > 0)
     {
-        // 共通の入力処理（タップ、縦スワイプ、加速度センサー、マイク）
-        if (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))
+        Touch touch = Input.GetTouch(0);
+
+        // タップと縦スワイプはTouchPhase.BeganとTouchPhase.Movedで判定
+        if (touch.phase == TouchPhase.Began)
         {
+            // ⭐︎ タップ時にバイブと効果音を再生
+            PlayHapticsAndSound(HapticType.LightImpact, tapSound);
+
             if (shakeCoroutine != null)
             {
                 StopCoroutine(shakeCoroutine);
@@ -138,142 +156,166 @@ public class PreparePhaseController : MonoBehaviour
             shakeCoroutine = StartCoroutine(ShakePlayerObject());
             tapCount++;
             statusText.text = "タップすう: " + tapCount;
-        }
-        
-        if (isGameStarted && Input.touchCount > 0)
-        {
-            Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Moved)
-            {
-                float deltaY = touch.deltaPosition.y;
-                float currentScale = playerObject.localScale.x;
 
-                if (deltaY > 0)
+            lastSwipePosition = touch.position; // スワイプの開始位置を記録
+        }
+        else if (touch.phase == TouchPhase.Moved)
+        {
+            float deltaY = touch.deltaPosition.y;
+            float currentScale = playerObject.localScale.x;
+
+            if (deltaY > 0)
+            {
+                float newScale = currentScale + deltaY * 0.01f;
+                newScale = Mathf.Clamp(newScale, minSize, maxSize);
+                playerObject.localScale = new Vector3(newScale, newScale, newScale);
+
+                float newMass = playerObject.GetComponent<Rigidbody>().mass + deltaY * 0.01f;
+                newMass = Mathf.Clamp(newMass, 0.7f, 4f);
+                playerObject.GetComponent<Rigidbody>().mass = newMass;
+            }
+            else if (deltaY < 0)
+            {
+                float newScale = currentScale + deltaY * 0.01f;
+                newScale = Mathf.Clamp(newScale, minSize, maxSize);
+                playerObject.localScale = new Vector3(newScale, newScale, newScale);
+
+                float newMass = playerObject.GetComponent<Rigidbody>().mass + deltaY * 0.01f;
+                newMass = Mathf.Clamp(newMass, 0.7f, 4f);
+                playerObject.GetComponent<Rigidbody>().mass = newMass;
+            }
+        }
+        else if (touch.phase == TouchPhase.Ended)
+        {
+            // スワイプ処理はTouchPhase.Endedで判定
+            float swipeX = touch.position.x - lastSwipePosition.x;
+            float swipeSpeed = Mathf.Abs(swipeX) / Time.deltaTime;
+
+            if (!hasFlown)
+            {
+                if (swipeSpeed > swipeSpeedThreshold)
                 {
-                    float newScale = currentScale + deltaY * 0.01f;
-                    newScale = Mathf.Clamp(newScale, minSize, maxSize);
-                    playerObject.localScale = new Vector3(newScale, newScale, newScale);
-
-                    float newMass = playerObject.GetComponent<Rigidbody>().mass + deltaY * 0.01f;
-                    newMass = Mathf.Clamp(newMass, 0.7f, 4f);
-                    playerObject.GetComponent<Rigidbody>().mass = newMass;
-                }
-                else if (deltaY < 0)
-                {
-                    float newScale = currentScale + deltaY * 0.01f;
-                    newScale = Mathf.Clamp(newScale, minSize, maxSize);
-                    playerObject.localScale = new Vector3(newScale, newScale, newScale);
-
-                    float newMass = playerObject.GetComponent<Rigidbody>().mass + deltaY * 0.01f;
-                    newMass = Mathf.Clamp(newMass, 0.7f, 4f);
-                    playerObject.GetComponent<Rigidbody>().mass = newMass;
-                }
-            }
-        }
-        
-        if (Input.acceleration.y < -0.9f)
-        {
-            float newYScale = playerObject.localScale.y + 0.05f;
-            newYScale = Mathf.Min(newYScale, maxSize);
-            playerObject.localScale = new Vector3(playerObject.localScale.x, newYScale, playerObject.localScale.z);
-            statusText.text = "のびる";
-        }
-
-        if (Input.acceleration.sqrMagnitude > 2.0f)
-        {
-            float newYScale = playerObject.localScale.y - 0.1f;
-            newYScale = Mathf.Max(newYScale, 0f);
-            playerObject.localScale = new Vector3(playerObject.localScale.x, newYScale, playerObject.localScale.z);
-            playerObject.GetComponent<Rigidbody>().linearDamping += 0.1f;
-            statusText.text = "つぶれる";
-        }
-
-        float rmsValue = GetAveragedVolume() * 10;
-        if (rmsValue > volumeThreshold)
-        {
-            if (stopParticleCoroutine != null)
-            {
-                StopCoroutine(stopParticleCoroutine);
-                stopParticleCoroutine = null;
-            }
-            if (jetParticleSystem != null)
-            {
-                if (!jetParticleSystem.isPlaying)
-                {
-                    jetParticleSystem.Play();
-                }
-                var mainModule = jetParticleSystem.main;
-                float particleSize = childObject2.localScale.x;
-                mainModule.startSize = particleSize;
-                mainModule.startSpeed = particleSize * 2;
-            }
-            float newSize = childObject2.localScale.x + (rmsValue - volumeThreshold) * jetSizeFactor * 2f;
-            newSize = Mathf.Min(newSize, maxJetSize);
-            childObject2.localScale = new Vector3(newSize, newSize, newSize);
-        }
-        else
-        {
-            if (jetParticleSystem != null && jetParticleSystem.isPlaying && stopParticleCoroutine == null)
-            {
-                stopParticleCoroutine = StartCoroutine(StopParticlesAfterDelay(1.0f));
-            }
-            float newSize = childObject2.localScale.x + rmsValue * jetSizeFactor;
-            newSize = Mathf.Min(newSize, maxJetSize);
-            childObject2.localScale = new Vector3(newSize, newSize, newSize);
-        }
-
-        // --- ここから横スワイプの分岐処理 ---
-        if (Input.touchCount > 0)
-        {
-            Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Began)
-            {
-                lastSwipePosition = touch.position;
-            }
-            else if (touch.phase == TouchPhase.Ended)
-            {
-                float swipeX = touch.position.x - lastSwipePosition.x;
-                
-                // 布団がまだ飛んでいない場合
-                if (!hasFlown)
-                {
-                    float swipeSpeed = Mathf.Abs(swipeX) / touch.deltaTime;
-                    if (swipeSpeed > swipeSpeedThreshold)
+                    // 強力なスワイプ
+                    PlayHapticsAndSound(HapticType.HeavyImpact, swipeSound);
+                    strongSwipeCount++;
+                    statusText.text = "スワイプ\nあと " + (strongSwipeThresholdCount - strongSwipeCount) + "かい";
+                    if (strongSwipeCount >= strongSwipeThresholdCount)
                     {
-                        strongSwipeCount++;
-                        statusText.text = "スワイプ！\nあと " + (strongSwipeThresholdCount - strongSwipeCount) + "かい";
-                        if (strongSwipeCount >= strongSwipeThresholdCount)
-                        {
-                            Vector3 targetPos = childObject1.position;
-                            if (swipeX > 0) targetPos.z += zMoveDistance;
-                            else targetPos.z -= zMoveDistance;
-                            StartCoroutine(MoveObjectSmoothly(childObject1, targetPos, 0.5f));
-                            childObject1.gameObject.SetActive(false);
-                            statusText.text = "ふとんがふっとんだ";
-                            hasFlown = true;
-                            // 布団が飛んだら、回転抵抗を減らす
-                            playerObject.GetComponent<Rigidbody>().angularDamping = 0.05f; 
-                            strongSwipeCount = 0;
-                        }
-                    }
-                    else if (Mathf.Abs(swipeX) > 100f)
-                    {
+                        Vector3 targetPos = childObject1.position;
+                        if (swipeX > 0) targetPos.z += zMoveDistance;
+                        else targetPos.z -= zMoveDistance;
+                        StartCoroutine(MoveObjectSmoothly(childObject1, targetPos, 0.5f));
                         childObject1.gameObject.SetActive(false);
-                        statusText.text = "かるくなった";
+                        statusText.text = "ふとんがふっとんだ";
+                        hasFlown = true;
+                        playerObject.GetComponent<Rigidbody>().angularDamping = 0.05f; 
+                        strongSwipeCount = 0;
+                        PlayHapticsAndSound(HapticType.Success, futonFlownSound);
                     }
                 }
-                // 布団が飛んだ後
-                else
+                else if (Mathf.Abs(swipeX) > 100f)
                 {
-                    // 指を離した瞬間に回転力を加える
+                    
+                    childObject1.gameObject.SetActive(false);
+                    statusText.text = "かるくなった";
+                    PlayHapticsAndSound(HapticType.LightImpact, becomeLighterSound);
+                }
+            }
+            else
+            {
+                if (swipeSpeed > swipeSpeedThreshold){
                     float swipeForce = swipeX * spinForce;
                     playerObject.GetComponent<Rigidbody>().AddTorque(Vector3.up * -swipeForce);
                     statusText.text = "まわる";
+                    PlayHapticsAndSound(HapticType.Selection, swipeSound);
                 }
+                
             }
         }
-        // --- 横スワイプの分岐処理ここまで ---
     }
+    
+    // --- 加速度センサーとマイクの処理 ---
+    if (Input.acceleration.y < -0.9f)
+    {
+        PlayHapticsAndSound(HapticType.LightImpact, becomeLighterSound);
+
+        float newYScale = playerObject.localScale.y + 0.05f;
+        newYScale = Mathf.Min(newYScale, maxSize);
+        playerObject.localScale = new Vector3(playerObject.localScale.x, newYScale, playerObject.localScale.z);
+        statusText.text = "のびる";
+    }
+
+    if (Input.acceleration.sqrMagnitude > 2.0f)
+    {
+        PlayHapticsAndSound(HapticType.HeavyImpact, shakeSound);
+
+        float newYScale = playerObject.localScale.y - 0.1f;
+        newYScale = Mathf.Max(newYScale, 0f);
+        playerObject.localScale = new Vector3(playerObject.localScale.x, newYScale, playerObject.localScale.z);
+        playerObject.GetComponent<Rigidbody>().linearDamping += 0.1f;
+        statusText.text = "つぶれる";
+    }
+
+    float rmsValue = GetAveragedVolume() * 10;
+    if (rmsValue > volumeThreshold)
+    {
+        if (stopParticleCoroutine != null)
+        {
+            StopCoroutine(stopParticleCoroutine);
+            stopParticleCoroutine = null;
+        }
+        if (jetParticleSystem != null)
+        {
+            if (!jetParticleSystem.isPlaying)
+            {
+                jetParticleSystem.Play();
+            }
+            var mainModule = jetParticleSystem.main;
+            float particleSize = childObject2.localScale.x;
+            mainModule.startSize = particleSize;
+            mainModule.startSpeed = particleSize * 2;
+        }
+        float newSize = childObject2.localScale.x + (rmsValue - volumeThreshold) * jetSizeFactor * 2f;
+        newSize = Mathf.Min(newSize, maxJetSize);
+        childObject2.localScale = new Vector3(newSize, newSize, newSize);
+    }
+    else
+    {
+        if (jetParticleSystem != null && jetParticleSystem.isPlaying && stopParticleCoroutine == null)
+        {
+            stopParticleCoroutine = StartCoroutine(StopParticlesAfterDelay(1.0f));
+        }
+        float newSize = childObject2.localScale.x + rmsValue * jetSizeFactor;
+        newSize = Mathf.Min(newSize, maxJetSize);
+        childObject2.localScale = new Vector3(newSize, newSize, newSize);
+    }
+}
+
+    // ⭐︎ 新しく追加したメソッドと列挙型
+    public enum HapticType { LightImpact, MediumImpact, HeavyImpact, Success, Warning, Failure, Selection }
+    
+    // バイブレーションと効果音をまとめて制御するメソッド
+    private void PlayHapticsAndSound(HapticType hapticType, AudioClip clip)
+    {
+        // Haptic feedback (vibration)
+        switch (hapticType)
+        {
+            case HapticType.LightImpact:
+                Handheld.Vibrate(); // A basic vibration
+                break;
+            case HapticType.HeavyImpact:
+                Handheld.Vibrate(); // No built-in difference, but a plugin could do more
+                break;
+            // You can add more cases here for different patterns with a plugin
+        }
+        
+        // Sound effect
+        if (soundEffectSource != null && clip != null)
+        {
+            soundEffectSource.PlayOneShot(clip);
+        }
+    }
+    // ⭐︎ ここまで
 
     IEnumerator StopParticlesAfterDelay(float delay)
     {
@@ -330,4 +372,5 @@ public class PreparePhaseController : MonoBehaviour
         }
         return a / 256;
     }
+    
 }

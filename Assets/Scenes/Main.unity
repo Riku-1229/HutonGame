@@ -753,6 +753,135 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &843153737
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 843153739}
+  - component: {fileID: 843153738}
+  m_Layer: 0
+  m_Name: Sound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &843153738
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 843153737}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -6492189496008213758, guid: 3a5cb95dc7af2b84dab3de9cecc2bd43, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &843153739
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 843153737}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2362.434, y: 993.42975, z: -9.545286}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &855176192 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5969646417096952808, guid: 45c4952be7f24fd4c8c39462c7b9cf41, type: 3}
@@ -1731,10 +1860,10 @@ AudioSource:
   m_GameObject: {fileID: 1768029590}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: -7504189383410908067, guid: 3a5cb95dc7af2b84dab3de9cecc2bd43, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0
@@ -1852,6 +1981,12 @@ MonoBehaviour:
   zMoveDistance: 10
   spinForce: 50
   strongSwipeThresholdCount: 3
+  soundEffectSource: {fileID: 843153738}
+  tapSound: {fileID: 8300000, guid: 920d79d2afa76bf40808d5aa7956da26, type: 3}
+  shakeSound: {fileID: 8300000, guid: 07ec816daab80cf449f9b3a98d25aaa7, type: 3}
+  swipeSound: {fileID: 8300000, guid: 66418fab1059c654688129fad140f177, type: 3}
+  futonFlownSound: {fileID: 8300000, guid: 7474569b6bcbd424ab066d3eb49449a9, type: 3}
+  becomeLighterSound: {fileID: 8300000, guid: 657cf03046b0e0245bc7553671e718e5, type: 3}
 --- !u!114 &1768029597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1875,6 +2010,9 @@ MonoBehaviour:
   groundYPosition: 0
   resultUIObject: {fileID: 945122167}
   maxTimeBeforeEnd: 100
+  audioSource: {fileID: 843153738}
+  launchSound: {fileID: 8300000, guid: f55b4cbb8d0eaca4690f2ca8cbb6ab76, type: 3}
+  rankUpdateSound: {fileID: 8300000, guid: db68f346e2d36ca46af9165695d42481, type: 3}
 --- !u!1 &1789524029 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3418076862534793952, guid: a0eb42228ea0d00459e7dcb59b0e46c7, type: 3}
@@ -2156,3 +2294,4 @@ SceneRoots:
   - {fileID: 1260603278}
   - {fileID: 885676957}
   - {fileID: 746705290}
+  - {fileID: 843153739}

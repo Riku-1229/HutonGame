@@ -19,6 +19,11 @@ public class LaunchPhaseController : MonoBehaviour
     public GameObject resultUIObject; // ★追加: 結果表示用のUIオブジェクト
     public float maxTimeBeforeEnd = 100f; // ★追加: 終了までの最大時間（秒）
 
+    // ⭐︎ 追加: オーディオ関連の変数
+    public AudioSource audioSource;
+    public AudioClip launchSound;
+    public AudioClip rankUpdateSound;
+
     // 非公開変数
     private float longPressTimer;
     private bool isPressing = false;
@@ -136,7 +141,13 @@ public class LaunchPhaseController : MonoBehaviour
         playerRigidbody.AddForce(launchForce, ForceMode.Impulse);
         isLaunched = true;
         launchTimer = 0; // ★追加: タイマーをリセット
-        
+
+        // ⭐︎ 追加: 発射音を再生
+        if (audioSource != null && launchSound != null)
+        {
+            audioSource.PlayOneShot(launchSound);
+        }
+
         if (CameraFollow != null)
         {
             CameraFollow.StartFollowing();
@@ -146,6 +157,12 @@ public class LaunchPhaseController : MonoBehaviour
     // ★追加: 終了処理をまとめた新しいメソッド
     private void EndLaunchPhase(float finalScore)
     {
+        // ⭐︎ 追加: ランキング更新音を再生
+        if (audioSource != null && rankUpdateSound != null)
+        {
+            audioSource.PlayOneShot(rankUpdateSound);
+        }
+
         // ランキングに追加
         statusText.text = "らんきんぐについか: " + finalScore.ToString("F2") + "m";
         RankingManager.AddRecord(finalScore);
@@ -153,7 +170,7 @@ public class LaunchPhaseController : MonoBehaviour
         // 状態をリセット
         isLaunched = false;
         isLaunchPhase = false;
-        
+
         // UIオブジェクトをアクティブにする
         if (resultUIObject != null)
         {
