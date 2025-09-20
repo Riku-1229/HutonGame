@@ -1,0 +1,62 @@
+fileFormatVersion: 2
+guid: a0eb42228ea0d00459e7dcb59b0e46c7
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 3D Ash - Glossy
+    second: {fileID: 2100000, guid: 236e0502a1fbfe04a8e931b8f00d7c85, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 3D Ash - Glossy.001
+    second: {fileID: 2100000, guid: 94bc45fb712398c439e86d26749a3aa9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Glass - Frosted Light.001
+    second: {fileID: 2100000, guid: 5b68bf56405cdd749b2cbad79699d8ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LED - SMD 3528 - 8lm (White)
+    second: {fileID: 2100000, guid: 8cef0e12c5af28643844e49081a3ef07, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Powder Coat (Grey)
+    second: {fileID: 2100000, guid: 8dc514537b815d84888f74e91e3aae27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Steel - Satin.001
+    second: {fileID: 2100000, guid: 34a5288ea78b47f43aa33a35b58b08c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Steel - Satin.002
+    second: {fileID: 2100000, guid: ab7e4e4d1b4a12340a5d2d0c756949a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Steel - Satin.003
+    second: {fileID: 2100000, guid: 92ccf83adad611040b55b9e1841d065e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: kabe
+    second: {fileID: 2100000, guid: 14c9a954dad0bd449bcdc499d1ecd771, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "\u30D1\u30A6\u30C0\u30FC \u30B3\u30FC\u30C8(\u30B0\u30EC\u30FC) (1)"
+    second: {fileID: 2100000, guid: 0970e3ec323eb0d4182fd07131e57e77, type: 2}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: cc45016b844e7624dae3aec10fb443ea, type: 3}
+  reverseAxis: 0
+  renderPipeline: 0
