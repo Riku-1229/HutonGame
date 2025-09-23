@@ -235,10 +235,10 @@ public class PreparePhaseController : MonoBehaviour
     }
     
     // --- 加速度センサーとマイクの処理 ---
-    if (Input.acceleration.y < -0.9f)
+    if (Input.acceleration.y < -0.95f)
     {
-        PlayHapticsAndSound(HapticType.LightImpact, becomeLighterSound);
-
+        //PlayHapticsAndSound(HapticType.LightImpact, becomeLighterSound);
+        Handheld.Vibrate();
         float newYScale = playerObject.localScale.y + 0.05f;
         newYScale = Mathf.Min(newYScale, maxSize);
         playerObject.localScale = new Vector3(playerObject.localScale.x, newYScale, playerObject.localScale.z);
@@ -248,7 +248,7 @@ public class PreparePhaseController : MonoBehaviour
     if (Input.acceleration.sqrMagnitude > 2.0f)
     {
         PlayHapticsAndSound(HapticType.HeavyImpact, shakeSound);
-
+        Handheld.Vibrate();
         float newYScale = playerObject.localScale.y - 0.1f;
         newYScale = Mathf.Max(newYScale, 0f);
         playerObject.localScale = new Vector3(playerObject.localScale.x, newYScale, playerObject.localScale.z);
